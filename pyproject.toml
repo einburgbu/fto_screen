@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fto-screen"
+version = "0.1.0"
+description = "FTO 专利粗筛 LLM 批量预分类工具"
+requires-python = ">=3.10"
+dependencies = [
+    "pandas",
+    "openpyxl",
+    "anthropic",
+    "pyyaml",
+    "typer",
+    "python-dotenv",
+]
+
+[project.optional-dependencies]
+openai = ["openai"]
+
+[project.scripts]
+fto = "fto_screen.cli:app"
+
+[tool.setuptools.packages.find]
+include = ["fto_screen*"]

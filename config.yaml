@@ -1,0 +1,90 @@
+# FTO 粗筛 LLM 批量预分类工具 - 配置文件
+
+# 列名映射（智慧芽导出列名 → 内部字段）
+columns:
+  id: "公开(公告)号"
+  application_no: "申请号"
+  title: "标题"
+  abstract: "摘要"
+  claims: "独立权利要求"
+  applicant: "[标]当前申请(专利权)人"
+  cpc: "CPC分类号"
+  family_id: "同族ID"
+  legal_status: "法律状态"
+
+# 指南文件
+guide: "储能系统FTO标引指南-v1.md"
+
+# 失效关键词
+legal_status_invalid_keywords:
+  - "失效"
+  - "届满"
+  - "撤回"
+  - "驳回"
+  - "放弃"
+  - "全部无效"
+
+# 独权引用语关键词
+claim_reference_keywords:
+  - "根据权利要求"
+  - "如权利要求"
+  - "按照权利要求"
+  - "according to claim"
+  - "as claimed in claim"
+  - "of claim"
+
+# LLM 参数
+llm:
+  provider: "anthropic"   # anthropic | openai
+  model: "glm-5.1"        # 模型名，需匹配 models.yaml
+  max_tokens: 8192
+  temperature: 0
+  timeout: 120
+  max_retries: 5
+  retry_base_delay: 2
+  # API 配置（优先使用 .env 环境变量，以下为回退）
+  api_key: ""
+  base_url: ""
+
+# 并发
+concurrency:
+  max_workers: 2        # 并发线程数（coding plan API 建议 2）
+  rpm: 10               # 每分钟最大请求数（0=不限，coding plan 建议设 10）
+
+# 每批打包件数（0=根据模型上下文自动计算，建议 5-8）
+batch_size: 5
+
+# Token 预算（user prompt 上限，按字符数/1.6 估算中文 token）
+token_budget: 9600  # ~6000 tokens * 1.6
+
+# 截断参数
+truncation:
+  independent_claim_keep_ratio: 0.6
+
+# 分类树合法编码（用于校验 hit_codes）
+valid_hit_codes:
+  - A1 - A2 - A3
+  - B1 - B2 - B3 - B4 - B5
+  - C1
+  - D1 - D2 - D3 - D4 - D5
+  - E1 - E2 - E3 - E4
+
+# 执行门槛：不相关且 confidence=high 且无标记 才进可执行清单
+execution_gate:
+  require_high_confidence: true
+  reject_if_truncated: true
+  reject_if_parse_failed: true
+
+# 检索式输出
+search_formula:
+  field_name: "AN"
+  batch_size: 200
+  quote_values: true
+
+# 金标评测
+eval:
+  human_label_map:
+    keep_labels: ["低相关", "高相关", "待澄清"]
+
+# 理由最小字数（verdict=不相关时）
+min_reason_length: 15

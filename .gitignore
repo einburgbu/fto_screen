@@ -1,0 +1,15 @@
+﻿.env
+output/
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+build/
+.claude/
+*.CSV
+*.csv
+*.xlsx
+*.xls
+LOL/
+YIWEI/
+material/
