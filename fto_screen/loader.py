@@ -103,8 +103,11 @@ def _clean_single_text(text: str) -> str:
 
 def dedup_by_family(data: pd.DataFrame, cfg: dict) -> tuple[pd.DataFrame, dict]:
     """按族去重，返回去重后的 DataFrame 和 {族id: [全部成员申请号]} 映射"""
-    family_col = cfg.get("columns", {}).get("family_id")
-    app_no_col = cfg.get("columns", {}).get("application_no")
+    # 注意：load_data() 已把原始列名映射为内部名（见 _normalize_columns），
+    # 因此这里必须用内部名判断，否则会永远跳过族去重。
+    cfg_cols = cfg.get("columns", {})
+    family_col = "family_id" if cfg_cols.get("family_id") else None
+    app_no_col = "application_no" if cfg_cols.get("application_no") else None
 
     if not family_col or family_col not in data.columns:
         logger.info("未配置 family_id 列，跳过族去重")
